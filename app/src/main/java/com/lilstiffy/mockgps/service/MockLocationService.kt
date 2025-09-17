@@ -17,7 +17,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.model.LatLng
-import com.lilstiffy.mockgps.MockGpsApp
+import com.lilstiffy.mockgps.MockGpsClientApp
 import com.lilstiffy.mockgps.storage.StorageManager
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -175,7 +175,7 @@ class MockLocationService : Service() {
             successfullyAdded = true
             return successfullyAdded
         } catch (se: SecurityException) {
-            val ctx = MockGpsApp.shared.applicationContext
+            val ctx = MockGpsClientApp.shared.applicationContext
             GlobalScope.launch(Dispatchers.Main) {
                 Toast.makeText(
                     ctx,

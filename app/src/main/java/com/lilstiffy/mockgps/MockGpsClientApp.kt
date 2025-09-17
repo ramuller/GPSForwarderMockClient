@@ -4,9 +4,9 @@ import android.app.Application
 import com.lilstiffy.mockgps.service.VibratorService
 import com.lilstiffy.mockgps.storage.StorageManager
 
-class MockGpsApp : Application() {
+class MockGpsClientApp : Application() {
     companion object {
-        lateinit var shared: MockGpsApp
+        lateinit var shared: MockGpsClientApp
             private set
     }
 
