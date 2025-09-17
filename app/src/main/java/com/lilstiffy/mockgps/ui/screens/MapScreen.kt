@@ -48,8 +48,16 @@ import com.lilstiffy.mockgps.ui.components.FavoritesListComponent
 import com.lilstiffy.mockgps.ui.components.FooterComponent
 import com.lilstiffy.mockgps.ui.components.SearchComponent
 import com.lilstiffy.mockgps.ui.screens.viewmodels.MapViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.PrintWriter
+import java.net.ServerSocket
+import java.net.Socket
+
+import android.util.Log
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,7 +134,7 @@ fun MapScreen(
                     .zIndex(32f),
                 onSearch = { searchTerm ->
                     // We don't want to support switching locations while already mocking
-                    if (isMocking) {
+                    if (isMocking and false) {
                         Toast.makeText(
                             activity,
                             "You can't search while mocking location",

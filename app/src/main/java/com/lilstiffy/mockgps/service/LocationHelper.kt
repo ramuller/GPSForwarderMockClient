@@ -5,16 +5,30 @@ import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
+import android.location.Location
 import android.os.Build
+import android.util.Log
+import android.Manifest
+import android.content.Context
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.core.content.ContextCompat
+import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.model.LatLng
 import com.lilstiffy.mockgps.MockGpsApp
-
+import kotlinx.coroutines.suspendCancellableCoroutine
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import java.util.concurrent.CountDownLatch
 
 object LocationHelper {
     private const val REQUEST_CODE = 69
     val DEFAULT_LOCATION = LatLng(40.712776, -74.005974)
+    val TAG = "MockLocationHelper"
 
     fun requestPermissions(activity: ComponentActivity) {
         activity.requestPermissions(
@@ -80,4 +94,7 @@ object LocationHelper {
             result(LatLng(address.latitude, address.longitude))
         }
     }
+
+
+
 }

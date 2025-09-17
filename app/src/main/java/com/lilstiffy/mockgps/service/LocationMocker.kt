@@ -18,7 +18,8 @@ class LocationMocker(context: Context) {
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     }
 
-    private var isMocking = false
+    // private var isMocking = false
+    private var isMocking = true
     lateinit var latLng: LatLng
     var listener: LocationListener? = null
 

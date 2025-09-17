@@ -16,11 +16,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
+import android.util.Log
+import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.*
 import com.lilstiffy.mockgps.service.LocationHelper
 import com.lilstiffy.mockgps.service.MockLocationService
+import com.lilstiffy.mockgps.service.MockSocketServices
 import com.lilstiffy.mockgps.service.VibratorService
 import com.lilstiffy.mockgps.ui.screens.MapScreen
 import com.lilstiffy.mockgps.ui.theme.MockGpsTheme
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.PrintWriter
+import java.net.ServerSocket
+import java.net.Socket
 
 class MainActivity : ComponentActivity() {
     private var mockLocationService: MockLocationService? = null
@@ -28,7 +37,6 @@ class MainActivity : ComponentActivity() {
             field = value
             MockLocationService.instance = value
         }
-
     private var isBound = false
 
     private val connection = object : ServiceConnection {
@@ -42,6 +50,7 @@ class MainActivity : ComponentActivity() {
             isBound = false
         }
     }
+
 
     fun toggleMocking(): Boolean {
         if (isBound && LocationHelper.hasPermission(this)) {
@@ -66,7 +75,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-
+        val mockSocket = MockSocketServices()
+        CoroutineScope(Dispatchers.IO).launch {
+            mockSocket.createSocket()
+        }
+        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         setContent {
             MockGpsTheme {
                 // A surface container using the 'background' color from the theme

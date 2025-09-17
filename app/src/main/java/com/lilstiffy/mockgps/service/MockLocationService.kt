@@ -1,17 +1,21 @@
 package com.lilstiffy.mockgps.service
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.location.provider.ProviderProperties
 import android.os.Binder
 import android.os.IBinder
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
+import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.model.LatLng
 import com.lilstiffy.mockgps.MockGpsApp
 import com.lilstiffy.mockgps.storage.StorageManager
@@ -19,12 +23,19 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 
 class MockLocationService : Service() {
 
     companion object {
         const val TAG = "MockLocationService"
         var instance: MockLocationService? = null
+        lateinit var fusedLocationClient: FusedLocationProviderClient
     }
 
     var isMocking = false
@@ -38,10 +49,55 @@ class MockLocationService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+
         Log.d(TAG, "Service created")
     }
 
+    fun getFreshLatLng(context: Context, callback: (LatLng?) -> Unit) {
+        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            callback(null)
+            return
+        }
+
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000)
+            .setMaxUpdates(1)
+            .build()
+
+        val locationCallback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                fusedLocationClient.removeLocationUpdates(this)
+
+                val location = result.lastLocation
+                if (location != null) {
+                    callback(LatLng(location.latitude, location.longitude))
+                } else {
+                    callback(null)
+                }
+            }
+        }
+
+        fusedLocationClient.requestLocationUpdates(
+            locationRequest,
+            locationCallback,
+            Looper.getMainLooper()
+        )
+    }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Log.d(TAG, "Startup service")
+        getFreshLatLng(this) { myLocation ->
+            if (myLocation != null) {
+                latLng = myLocation
+                Log.d(TAG, "Got startup LatLng: $myLocation")
+            } else {
+                Log.e(TAG, "Location unavailable")
+            }
+        }
         return START_STICKY
     }
 
@@ -63,7 +119,15 @@ class MockLocationService : Service() {
     @SuppressLint("MissingPermission")
     private fun startMockingLocation() {
         // Will be added to location history if not existing.
-        StorageManager.addLocationToHistory(latLng)
+        try {
+            StorageManager.addLocationToHistory(latLng)
+        } catch (e: Exception) {
+            Log.e(TAG, "Location not initialize", e)
+            // LocationHelper.getLastKnownLocation(fusedLocationClient)
+
+
+
+        }
 
         if (!isMocking) {
             isMocking = true
