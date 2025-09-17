@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MockGps"
+rootProject.name = "MockGpsClient"
 include(":app")
  

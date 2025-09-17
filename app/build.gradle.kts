@@ -13,7 +13,7 @@ if (propsFile.exists()) {
 }
 
 android {
-    namespace = "com.lilstiffy.mockgps"
+    namespace = "com.lilstiffy.mockgpsclient"
     compileSdk = 34
 
     defaultConfig {
