@@ -27,25 +27,24 @@ class GpsPollingService : Service() {
     private fun startPolling() {
         Log.d(LOG_TAG,"Start GPSPolling")
         scope.launch {
-            while (running) {
-                try {
-                    val socket = Socket(SERVER_IP, SERVER_PORT)
-                    val writer = PrintWriter(socket.getOutputStream(), true)
-                    val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
+            try {
+                val socket = Socket(SERVER_IP, SERVER_PORT)
+                val writer = PrintWriter(socket.getOutputStream(), true)
+                val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
+
+                while (running) {
 
                     writer.println("Give me GPS") // triggers GPS response
                     val response = reader.readLine()
 
                     Log.d(LOG_TAG, "Received GPS: $response")
 
-                    socket.close()
 
                     // You could broadcast or update UI here
-                } catch (e: Exception) {
-                    Log.e(LOG_TAG, "Connection error", e)
+                    delay(1500) // poll every 5 seconds
                 }
-
-                delay(1500) // poll every 5 seconds
+            } catch (e: Exception) {
+                Log.e(LOG_TAG, "Connection error", e)
             }
         }
     }
