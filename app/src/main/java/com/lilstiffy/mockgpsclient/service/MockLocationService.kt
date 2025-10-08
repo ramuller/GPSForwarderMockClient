@@ -17,6 +17,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.model.LatLng
+import com.lilstiffy.mockgpsclient.LOG_TAG
 import com.lilstiffy.mockgpsclient.MockGpsClientApp
 import com.lilstiffy.mockgpsclient.storage.StorageManager
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -33,7 +34,6 @@ import com.google.android.gms.location.Priority
 class MockLocationService : Service() {
 
     companion object {
-        const val TAG = "MockLocationService"
         var instance: MockLocationService? = null
         lateinit var fusedLocationClient: FusedLocationProviderClient
     }
@@ -50,7 +50,7 @@ class MockLocationService : Service() {
     override fun onCreate() {
         super.onCreate()
 
-        Log.d(TAG, "Service created")
+        Log.d(LOG_TAG, "Service created")
     }
 
     fun getFreshLatLng(context: Context, callback: (LatLng?) -> Unit) {
@@ -89,13 +89,13 @@ class MockLocationService : Service() {
         )
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d(TAG, "Startup service")
+        Log.d(LOG_TAG, "Startup service")
         getFreshLatLng(this) { myLocation ->
             if (myLocation != null) {
                 latLng = myLocation
-                Log.d(TAG, "Got startup LatLng: $myLocation")
+                Log.d(LOG_TAG, "Got startup LatLng: $myLocation")
             } else {
-                Log.e(TAG, "Location unavailable")
+                Log.e(LOG_TAG, "Location unavailable")
             }
         }
         return START_STICKY
@@ -108,7 +108,7 @@ class MockLocationService : Service() {
     override fun onDestroy() {
         stopMockingLocation()
         super.onDestroy()
-        Log.d(TAG, "Service destroyed")
+        Log.d(LOG_TAG, "Service destroyed")
     }
 
     fun toggleMocking() {
@@ -122,7 +122,7 @@ class MockLocationService : Service() {
         try {
             StorageManager.addLocationToHistory(latLng)
         } catch (e: Exception) {
-            Log.e(TAG, "Location not initialize", e)
+            Log.e(LOG_TAG, "Location not initialize", e)
             // LocationHelper.getLastKnownLocation(fusedLocationClient)
 
 
@@ -134,14 +134,14 @@ class MockLocationService : Service() {
             GlobalScope.launch(Dispatchers.IO) {
                 mockLocation()
             }
-            Log.d(TAG, "Mock location started")
+            Log.d(LOG_TAG, "Mock location started")
         }
     }
 
     private fun stopMockingLocation() {
         if (isMocking) {
             isMocking = false
-            Log.d(TAG, "Mock location stopped")
+            Log.d(LOG_TAG, "Mock location stopped")
         }
     }
 

@@ -1,11 +1,13 @@
 package com.lilstiffy.mockgpsclient.service
 
+import com.lilstiffy.mockgpsclient.LOG_TAG
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.location.provider.ProviderProperties
+import android.nfc.Tag
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +43,7 @@ class LocationMocker(context: Context) {
                 it
             )
         }
+        Log.d(LOG_TAG, "Current mocking state $isMocking")
         if (!isMocking) {
             isMocking = true
             GlobalScope.launch(Dispatchers.IO) {

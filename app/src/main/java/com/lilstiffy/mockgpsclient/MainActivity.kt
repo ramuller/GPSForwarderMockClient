@@ -25,6 +25,7 @@ import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.*
 import com.lilstiffy.mockgpsclient.service.LocationHelper
 import com.lilstiffy.mockgpsclient.service.MockLocationService
+import com.lilstiffy.mockgpsclient.service.GpsPollingService
 import com.lilstiffy.mockgpsclient.service.MockSocketServices
 import com.lilstiffy.mockgpsclient.service.VibratorService
 import com.lilstiffy.mockgpsclient.ui.screens.MapScreen
@@ -80,7 +81,12 @@ class MainActivity : ComponentActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             mockSocket.createSocket()
         }
+        Log.d(LOG_TAG,"Before fusedLocationClient")
+        Log.e(LOG_TAG,"Before fusedLocationClient")
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        Log.d(LOG_TAG,"Start GPs polling service")
+        val intent = Intent(this, GpsPollingService::class.java)
+        startService(intent)
         setContent {
             MockGpsClientTheme {
                 // A surface container using the 'background' color from the theme
